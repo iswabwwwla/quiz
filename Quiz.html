@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quiz - Portfólio</title>
+<style>
+:root{--bg:#2d0057;--accent:#d4b800;--card:#3b0073;--text:#fff}
+body{margin:0;font-family:Arial;background:linear-gradient(180deg,var(--bg),#20003f);color:var(--text);display:flex;align-items:center;justify-content:center;height:100vh}
+.card{width:720px;background:rgba(255,255,255,0.03);padding:18px;border-radius:12px}
+h2{margin:0 0 12px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+button.choice{padding:12px;border-radius:10px;border:none;background:var(--card);color:var(--text);cursor:pointer;font-size:16px}
+button.choice:hover{transform:translateY(-3px)}
+.footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="card">
+  <h2 id="title">Quiz - Perguntas</h2>
+  <div id="qtext"></div>
+  <div class="choices" id="choices"></div>
+  <div class="footer">
+    <div id="progress">0 / 0</div>
+    <div><button id="next" style="background:var(--accent);color:#000">Iniciar</button></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {q:"Qual a capital do Brasil?", choices:["São Paulo","Brasília","Rio de Janeiro","Salvador"], a:1},
+  {q:"2 + 2 * 2 = ?", choices:["6","8","4","10"], a:0},
+  {q:"HTML é linguagem de?", choices:["Programação","Marcação","Banco de Dados","Estilo"], a:1}
+];
+let idx = -1, score = 0;
+
+const qtext = document.getElementById('qtext'), choicesDiv = document.getElementById('choices'), nextBtn = document.getElementById('next'), prog = document.getElementById('progress'), title = document.getElementById('title');
+
+function start(){
+  idx = 0; score = 0; nextBtn.textContent = 'Próxima'; show();
+}
+
+function show(){
+  const q = questions[idx];
+  qtext.textContent = q.q;
+  choicesDiv.innerHTML = '';
+  q.choices.forEach((c,i)=>{
+    const b = document.createElement('button'); b.className='choice'; b.textContent = c;
+    b.addEventListener('click', ()=> choose(i,b));
+    choicesDiv.appendChild(b);
+  });
+  prog.textContent = `${idx+1} / ${questions.length}`;
+}
+
+function choose(i,btn){
+  const correct = questions[idx].a === i;
+  if(correct){ score++; btn.style.outline = '4px solid #7cff7c'; }
+  else{ btn.style.outline = '4px solid rgba(255,0,0,0.6)'; }
+  // disable others
+  Array.from(choicesDiv.children).forEach(el=>el.disabled = true);
+}
+
+nextBtn.addEventListener('click', ()=>{
+  if(idx === -1) return start();
+  if(idx < questions.length - 1){ idx++; show(); }
+  else { // finish
+    qtext.textContent = `Fim! Sua pontuação: ${score} / ${questions.length}`;
+    choicesDiv.innerHTML = '';
+    nextBtn.textContent = 'Reiniciar';
+    idx = -1;
+  }
+});
+</script>
+</body>
+</html>
